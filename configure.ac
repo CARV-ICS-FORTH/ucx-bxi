@@ -360,7 +360,7 @@ AC_CONFIG_FILES([Makefile
                  ])
 AS_IF([test "x$with_docs_only" = xyes], [], [
 AC_CONFIG_FILES([
-                 ucx.spec
+                 ucx-bxi.spec
                  ucx.pc
                  contrib/rpmdef.sh
                  contrib/ucx

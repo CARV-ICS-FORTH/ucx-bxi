@@ -3,7 +3,7 @@
 
 PACKAGE=ucx
 WS=$PWD
-rpmspec=${PACKAGE}.spec
+rpmspec=ucx-bxi.spec
 
 rpmmacros="--define='_rpmdir ${WS}/rpm-dist' --define='_srcrpmdir ${WS}/rpm-dist' --define='_sourcedir ${WS}' --define='_specdir ${WS}' --define='_builddir ${WS}'"
 rpmopts="--buildroot='${WS}/_rpm'"

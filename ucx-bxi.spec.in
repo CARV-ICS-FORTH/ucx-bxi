@@ -12,8 +12,9 @@
 %bcond_with    mad
 %bcond_with    ze
 %bcond_without mlx5
+%bcond_with    bxi 
 
-Name: ucx
+Name: ucx-bxi
 Version: @VERSION@
 Release: 1%{?dist}%{?debug:.debug}
 Summary: UCX is a communication library implementing high-performance messaging
@@ -21,10 +22,19 @@ Group: System Environment/Libraries
 
 License: BSD
 URL: http://www.openucx.org
-Source: https://github.com/openucx/%{name}/releases/download/v@VERSION@/ucx-@VERSION@.tar.gz
+Source: ucx-@VERSION@.tar.gz
 
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
-Prefix: %{_prefix}
+
+%global _prefix     /opt/ucx-bxi/%{version}
+%global _exec_prefix %{_prefix}
+%global _bindir     %{_prefix}/bin
+%global _libdir     %{_prefix}/lib64
+%global _includedir %{_prefix}/include
+%global _datadir    %{_prefix}/share
+%global _sysconfdir %{_prefix}/etc
+%global _datarootdir %{_prefix}/share
+%global _mandir     %{_datadir}/man
 
 # UCX currently supports only the following architectures
 ExclusiveArch: aarch64 ppc64le x86_64
@@ -45,6 +55,8 @@ BuildRequires: libibverbs-devel
 %endif
 %if %{with mlx5}
 BuildRequires: rdma-core-devel
+%endif
+%if %{with bxi}
 %endif
 %if %{with knem}
 BuildRequires: knem
@@ -81,6 +93,8 @@ addition, UCX provides efficient intra-node communication, by leveraging the
 following shared memory mechanisms: posix, sysv, cma, knem, and xpmem.
 The acronym UCX stands for "Unified Communication X".
 
+This is a fork of UCX.
+
 This package was built from '@SCM_BRANCH@' branch, commit @SCM_VERSION@.
 
 %if "%{_vendor}" == "suse"
@@ -96,7 +110,7 @@ Group: Development/Libraries
 Provides header files and examples for developing with UCX.
 
 %prep
-%setup -q
+%setup -q -n ucx-%{version}
 
 %build
 %define _with_arg()   %{expand:%%{?with_%{1}:--with-%{2}}%%{!?with_%{1}:--without-%{2}}}
@@ -127,6 +141,7 @@ Provides header files and examples for developing with UCX.
            %_with_arg ugni ugni \
            %_with_arg mad mad \
            %_with_arg ze ze \
+           %_with_arg bxi bxi \
            %{?configure_options}
 make %{?_smp_mflags} V=1
 
@@ -162,11 +177,6 @@ rm -f %{buildroot}%{_libdir}/ucx/lib*.so
 %{_libdir}/pkgconfig/ucx-ucs.pc
 %{_libdir}/cmake/ucx/*.cmake
 %{_datadir}/ucx/examples
-
-%post
-/sbin/ldconfig
-
-%postun -p /sbin/ldconfig
 
 %package static
 Requires: %{name}%{?_isa} = %{version}-%{release}
@@ -275,6 +285,19 @@ devices.
 
 %files ib-mlx5
 %{_libdir}/ucx/libuct_ib_mlx5.so.*
+%endif
+
+%if %{with bxi}
+%package bxi 
+Requires: %{name}%{?_isa} = %{version}-%{release}
+Summary: UCX BXI provider support
+Group: System Environment/Libraries
+
+%description bxi 
+Provides support for BXI over Portals4.
+
+%files bxi 
+%{_libdir}/ucx/libuct_bxi.so.*
 %endif
 
 %if %{with mad}
@@ -403,6 +426,10 @@ Provides oneAPI Level Zero (ZE) Runtime support for UCX.
 %{_libdir}/ucx/libuct_ze.so.*
 %{_libdir}/ucx/libucm_ze.so.*
 %endif
+
+%global __provides_exclude_from ^%{_libdir}/.*$
+%global __requires_exclude ^lib(ucp|uct|ucs|ucm|ucx)[^ ]*\\.so.*$
+%global __provides_exclude ^pkgconfig\\(ucx.*\\)$
 
 %changelog
 * Sat Oct 12 2024 Yossi Itigin <yosefe@nvidia.com> 1.19.0-1

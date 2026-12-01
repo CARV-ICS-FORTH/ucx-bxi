@@ -65,7 +65,7 @@ debian/changelog
 debian/control
 debian/rules
 debian/ucx.postinst
-ucx.spec
+ucx-bxi.spec
 ucx*.pc
 docs/_build
 docs/doxygen-doc

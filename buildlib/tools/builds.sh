@@ -103,8 +103,8 @@ build_release_pkg() {
 	patch_ver=$(grep -P "define\S+ucx_ver_patch" configure.ac | awk '{print $2}' | sed 's/)//')
 	extra_ver=$(grep -P "define\S+ucx_ver_extra" configure.ac | awk '{print $2}' | sed 's/)//')
 	version=${major_ver}.${minor_ver}.${patch_ver}${extra_ver}
-	if ! grep -q "$version" ucx.spec.in; then
-		azure_log_error "Current UCX version ($version) is not present in ucx.spec.in changelog"
+	if ! grep -q "$version" ucx-bxi.spec.in; then
+		azure_log_error "Current UCX version ($version) is not present in ucx-bxi.spec.in changelog"
 		exit 1
 	fi
 	cd -
